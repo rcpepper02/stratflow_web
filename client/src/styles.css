@@ -1,0 +1,171 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: var(--workspace);
+  color-scheme: light;
+  --workspace: #f4efe4;
+  --text: #1d1915;
+  --panel: #fff9ef;
+  --control: #eee5d8;
+  --hover: #e7dac8;
+  --field: #fffaf2;
+  --border: #b7aa98;
+  --muted: #5b5045;
+  --accent: #ff8c1a;
+  --accent-hover: #ffa43f;
+  --accent-ink: #9b4004;
+  --on-accent: #211304;
+  --focus: #a64407;
+  --error: #9d251c;
+  --danger-background: #f5d8cd;
+  --chrome: #151310;
+  --chrome-text: #f7efe2;
+  --chrome-active: #382515;
+  --scrim: #15110dbb;
+  --shadow: #20170f42;
+  --header-height: 3.5rem;
+}
+
+.site-header, .strategy-explorer, .flow-toolbar, .game-state-node {
+  color: var(--chrome-text);
+  color-scheme: dark;
+  --panel: #211d18;
+  --control: #2b251e;
+  --hover: #3a3026;
+  --field: #181511;
+  --border: #655748;
+  --muted: #ccbdab;
+  --accent-ink: var(--accent);
+  --focus: #ffab58;
+  --error: #ffc4b4;
+  --danger-background: #542d25;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+h1, h2, p { margin: 0; }
+
+a { color: var(--accent-ink); }
+
+button, input, select { font: inherit; }
+
+button {
+  padding: 0.6rem 0.85rem;
+  color: inherit;
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: 0.65; cursor: wait; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--accent);
+}
+
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: calc(var(--header-height) - 1px);
+  padding-inline: 0.75rem;
+}
+
+.wordmark {
+  color: inherit;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  text-decoration: none;
+}
+
+.page {
+  width: min(76rem, calc(100% - 2.5rem));
+  margin-inline: auto;
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+  overflow-wrap: anywhere;
+}
+
+h2 { font-size: 1.15rem; letter-spacing: -0.025em; }
+
+.page-heading { margin-block-end: 2rem; }
+.page-heading p { margin-block-start: 0.55rem; color: var(--muted); }
+
+.new-strategy-page {
+  position: relative;
+  isolation: isolate;
+  width: min(66rem, calc(100% - 2.5rem));
+  scroll-margin-top: var(--header-height);
+}
+
+.new-strategy-page .create-panel { max-width: 28rem; }
+
+@media (min-width: 54rem) {
+  .new-strategy-page .create-panel { max-width: min(28rem, 46%); }
+
+  .new-strategy-page::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block-start: clamp(1.75rem, 4vw, 3rem);
+    inset-inline-end: 0;
+    width: min(54%, 35rem, max(14rem, calc(100dvh - var(--header-height) - 5rem)));
+    aspect-ratio: 1;
+    background: url('/images/strategy-topography.png') center / contain no-repeat;
+    mask-image: radial-gradient(ellipse at center, #000 36%, #000a 57%, transparent 78%);
+    pointer-events: none;
+  }
+}
+
+.panel, dialog {
+  padding: clamp(1rem, 2.75vw, 1.5rem);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.panel > h2 { margin-block-end: 1.15rem; }
+.muted { color: var(--muted); }
+
+form, .status-block { display: grid; gap: 0.65rem; justify-items: start; }
+form > * { width: 100%; }
+form label { font-size: 0.9rem; font-weight: 600; }
+
+form input, form select {
+  padding: 0.6rem 0.7rem;
+  color: inherit;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+}
+
+form input, form select { margin-block-end: 0.35rem; }
+.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 700; }
+.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.error-text { color: var(--error); line-height: 1.45; }
+
+dialog { width: min(26rem, calc(100% - 2rem)); color: inherit; }
+dialog::backdrop { background: var(--scrim, #15110dbb); }
+dialog p { margin-block-start: 0.75rem; overflow-wrap: anywhere; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-block-start: 1.5rem; }
+.danger { color: var(--error); background: var(--danger-background); border-color: var(--error); }
+

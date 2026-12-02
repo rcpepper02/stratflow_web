@@ -1,0 +1,283 @@
+.strategy-editor-page {
+  position: relative;
+  height: calc(100dvh - var(--header-height));
+}
+
+.editor-heading {
+  position: absolute;
+  z-index: 1;
+  inset: 0.75rem 9rem auto 0.75rem;
+  pointer-events: none;
+}
+
+.editor-heading h1 {
+  overflow: hidden;
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strategy-name-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.strategy-name-input {
+  width: min(28rem, 100%);
+  min-width: 0;
+  padding: 0.2rem 0.4rem;
+  color: inherit;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  font-size: clamp(1.05rem, 3vw, 1.4rem);
+  pointer-events: auto;
+}
+
+.strategy-rename { flex: none; pointer-events: auto; }
+
+.editor-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.65rem;
+  margin-block-start: 0.4rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.editor-heading .error-text { margin-block-start: 0.35rem; }
+.editor-conflict button { margin-block-start: 0.35rem; pointer-events: auto; }
+
+.flow-editor { position: relative; height: 100%; }
+.flow-canvas { position: absolute; inset: 0; overflow: hidden; background: var(--workspace); }
+.flow-canvas[aria-hidden="true"] { visibility: hidden; }
+
+.flow-toolbar {
+  position: fixed;
+  z-index: 1;
+  inset: auto auto max(0.85rem, env(safe-area-inset-bottom)) 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 3px 14px var(--shadow);
+}
+
+.flow-toolbar button { height: 2.55rem; }
+.flow-toolbar button:disabled { cursor: default; }
+.flow-save { min-width: 4.2rem; }
+
+.flow-icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  padding: 0;
+}
+
+.plus-icon {
+  display: block;
+  width: 1.05rem;
+  height: 1.05rem;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+
+.copy-icon {
+  position: relative;
+  width: 0.72rem;
+  height: 0.85rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.13rem;
+  transform: translate(0.12rem, 0.12rem);
+}
+
+.copy-icon::before {
+  content: '';
+  position: absolute;
+  inset: -0.3rem 0.18rem 0.18rem -0.3rem;
+  border: solid currentColor;
+  border-width: 1.5px 0 0 1.5px;
+  border-radius: 0.13rem 0 0 0;
+}
+
+.trash-icon {
+  position: relative;
+  width: 0.65rem;
+  height: 0.7rem;
+  margin-block-start: 0.25rem;
+  border: 1.5px solid currentColor;
+  border-block-start: 0;
+  border-radius: 0 0 0.13rem 0.13rem;
+}
+
+.trash-icon::before, .trash-icon::after {
+  content: '';
+  position: absolute;
+  inset: auto auto 100% 50%;
+  transform: translateX(-50%);
+  width: 0.95rem;
+  border-block-end: 1.5px solid currentColor;
+}
+
+.trash-icon::after { bottom: calc(100% + 0.12rem); width: 0.32rem; }
+
+.flow-add-transition, .flow-inspector {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0.75rem;
+}
+
+.flow-add-transition { inset-block-start: 0.75rem; font-size: 0.875rem; }
+.flow-inspector {
+  inset-block-start: 3.55rem;
+  width: min(18rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 8rem);
+  overflow: auto;
+}
+
+.flow-canvas .react-flow {
+  --flow-edge: #574c3f;
+  --flow-edge-selected: #a74400;
+  --xy-background-color: var(--workspace);
+  --xy-background-pattern-color: #bdad99;
+  --xy-edge-stroke: var(--flow-edge);
+  --xy-edge-stroke-width: 2;
+  --xy-edge-stroke-selected: var(--flow-edge-selected);
+  --xy-connectionline-stroke: var(--flow-edge-selected);
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-background-color-hover: var(--hover);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-border-color: var(--border);
+}
+
+.flow-canvas .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+
+.flow-canvas .react-flow__controls-button {
+  padding: 4px;
+  background: var(--panel);
+  border: 0;
+  border-radius: 0;
+}
+
+.flow-canvas .react-flow__controls-button + button { border-block-start: 1px solid var(--border); }
+.flow-canvas .react-flow__controls-button:hover:not(:disabled) { background: var(--hover); }
+.flow-canvas .react-flow__controls-button:focus-visible { outline-offset: -3px; }
+
+.flow-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 2rem;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.game-state-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0.55rem 1.9rem 0.55rem 0.65rem;
+  background: var(--chrome);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.game-state-title {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.node-rename, .strategy-rename {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  color: var(--muted);
+  border-color: transparent;
+  background: transparent;
+}
+
+.node-rename { position: absolute; inset: 0.25rem 0.25rem auto auto; }
+.node-rename:hover, .strategy-rename:hover { color: var(--accent-ink); background: var(--hover); }
+
+.pen-icon {
+  position: relative;
+  width: 0.62rem;
+  height: 0.22rem;
+  transform: rotate(-45deg);
+  border-radius: 0 0.08rem 0.08rem 0;
+  background: currentColor;
+}
+
+.pen-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0 100% 0 auto;
+  border: 0.11rem solid transparent;
+  border-inline-end-color: currentColor;
+}
+
+.game-state-name {
+  width: 100%;
+  min-width: 0;
+  padding: 0.25rem 0.35rem;
+  color: inherit;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+}
+
+.react-flow__node.selected .game-state-node {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.game-state-node .react-flow__handle {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--chrome);
+  background: var(--accent);
+}
+
+.transition-label {
+  position: absolute;
+  max-width: 10rem;
+  overflow: hidden;
+  padding: 0.25rem 0.45rem;
+  pointer-events: all;
+  border-color: var(--border);
+  background: var(--panel);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transition-label[aria-pressed="true"] { border-color: var(--accent-ink); color: var(--accent-ink); z-index: 1; }
+.inspector-delete { margin-block-start: 1rem; }
+
+.transition-endpoints { display: grid; gap: 0.55rem; margin-block: 0 1.15rem; }
+.transition-endpoints div { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.5rem; }
+.transition-endpoints dt { color: var(--muted); }
+.transition-endpoints dd { margin: 0; overflow-wrap: anywhere; }
+
