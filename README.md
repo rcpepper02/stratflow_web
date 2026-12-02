@@ -33,6 +33,102 @@ The production start command serves the build and API from `http://127.0.0.1:300
 
 The server creates `data/stratflow.sqlite` in the project directory and applies pending migrations at startup. Set `DATABASE_PATH` to use a different file. Relative overrides resolve from the server's working directory. Keep this file on a persistent volume when deploying.
 
+## Run on an Ubuntu server with Docker
+
+Use Docker Engine on the server. The container supplies Node.js 24 and serves the built frontend and API on port `3001`. SQLite runs inside the app and stores its data on the `stratflow-data` Docker volume.
+
+### Upload the source
+
+From the project folder on Windows, run the following in PowerShell. Replace `YOUR_USER` and `UBUNTU_HOST` with the SSH username and address you use for the server. Run these same two commands whenever you want to upload an update.
+
+```powershell
+tar.exe -czf stratflow.tar.gz package.json package-lock.json vite.config.js client server shared
+scp stratflow.tar.gz YOUR_USER@UBUNTU_HOST:~/
+```
+
+This archive contains the source and public assets, including custom map images. Your server database stays in its Docker volume.
+
+### First run
+
+Connect over SSH, then unpack the source on Ubuntu.
+
+```bash
+mkdir -p ~/stratflow
+tar -xzf ~/stratflow.tar.gz -C ~/stratflow
+cd ~/stratflow
+```
+
+Save this as `~/stratflow/Dockerfile`. If you already created this Dockerfile on the server, use the existing file.
+
+```dockerfile
+FROM node:24-bookworm-slim
+WORKDIR /app
+
+COPY package.json package-lock.json vite.config.js ./
+COPY client ./client
+COPY server ./server
+COPY shared ./shared
+RUN npm ci && npm run build && npm prune --omit=dev
+RUN mkdir -p /app/data && chown node:node /app/data
+
+ENV HOST=0.0.0.0
+ENV PORT=3001
+ENV DATABASE_PATH=/app/data/stratflow.sqlite
+USER node
+EXPOSE 3001
+CMD ["node", "server/start.js", "--serve-client"]
+```
+
+Build the image and start the container. The restart policy brings the container back after a server reboot.
+
+```bash
+docker build -t stratflow .
+docker run -d --name stratflow --restart unless-stopped \
+  -p 3001:3001 -v stratflow-data:/app/data stratflow
+```
+
+Run `curl -fsS http://127.0.0.1:3001/api/health` on Ubuntu. A healthy server returns `{"status":"ok"}`. For a home server, forward TCP `3001` on your router to the Ubuntu server's LAN address. For a VPS, allow inbound TCP `3001` in the provider firewall. From a phone with Wi-Fi off, open `http://YOUR_PUBLIC_IP:3001`. The app currently has no sign-in, so anyone who can reach it can edit or delete strategies. [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/)
+
+### Update an existing Docker deployment
+
+1. Upload a fresh archive from Windows using the commands above. On Ubuntu, build from a fresh directory while the current container is still serving traffic. This also picks up new map assets and schema migrations.
+
+   ```bash
+   stratflow_build=$(mktemp -d)
+   tar -xzf ~/stratflow.tar.gz -C "$stratflow_build" &&
+     cp ~/stratflow/Dockerfile "$stratflow_build/Dockerfile" &&
+     docker build -t stratflow "$stratflow_build"
+   ```
+
+2. Confirm which data mount the current container uses. The commands below assume the named volume `stratflow-data` and public port `3001`. If your deployment uses a different volume, bind mount, or port binding, reuse those settings when you recreate the container.
+
+   ```bash
+   docker inspect stratflow --format '{{range .Mounts}}{{println .Type .Name .Source .Destination}}{{end}}'
+   docker port stratflow
+   ```
+
+3. Once the build succeeds, stop the old container and back up the SQLite volume before the new version starts. The archive listing should include `./stratflow.sqlite`. If the backup fails, run `docker start stratflow` to bring the existing site back while you fix the backup.
+
+   ```bash
+   docker stop stratflow
+   stratflow_backup="$HOME/stratflow-data-$(date +%Y%m%d-%H%M%S).tar.gz"
+   docker run --rm --user 0 --entrypoint tar \
+     -v stratflow-data:/source:ro stratflow -czf - -C /source . > "$stratflow_backup"
+   tar -tzf "$stratflow_backup"
+   ```
+
+4. Replace the stopped container, reusing the same data volume. Stratflow applies pending migrations when it opens the database. Wait for the listening message in the logs, then open an existing strategy to confirm your data is present. [Docker volumes](https://docs.docker.com/engine/storage/volumes/)
+
+   ```bash
+   docker rm stratflow
+   docker run -d --name stratflow --restart unless-stopped \
+     -p 3001:3001 -v stratflow-data:/app/data stratflow
+   docker logs --tail 50 stratflow
+   curl -fsS http://127.0.0.1:3001/api/health
+   ```
+
+For day-to-day operation, use `docker stop stratflow`, `docker start stratflow`, or `docker logs -f stratflow`.
+
 ## Module boundaries
 
 | Path | Responsibility |
